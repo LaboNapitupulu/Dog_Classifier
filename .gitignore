@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.class
+.venv/
+venv/
+env/
+
+# Trained Models & Data (too large for GitHub)
+models/*.h5
+data/
+uploads/
+
+# YOLO weights (auto-downloaded by ultralytics on first run)
+*.pt
+
+# Training artifacts
+summary.txt
+training_log.csv
+
+# IDEs
+.vscode/
+.idea/
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db

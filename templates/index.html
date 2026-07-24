@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dog Breed & Emotion Classifier</title>
+    <!-- Google Fonts: Lora (Serif) & Outfit (Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="page-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-content">
+                <i class="fa-solid fa-paw header-icon"></i>
+                <div class="header-text">
+                    <h1>Canine Intelligence</h1>
+                    <p>Breed & Emotion Recognition System</p>
+                </div>
+                <button class="btn-circular" style="margin-left: auto;" id="infoBtn" title="Supported Breeds & Info"><i class="fa-solid fa-circle-info"></i></button>
+            </div>
+        </header>
+
+        <!-- MAIN BENTO LAYOUT -->
+        <main class="bento-layout">
+            
+            <!-- LEFT COLUMN: INTERACTIVE AREA -->
+            <section class="bento-card interact-card">
+                
+                <!-- 1. Upload View -->
+                <div class="interact-view" id="uploadArea">
+                    <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg" hidden>
+                    <div class="upload-box">
+                        <i class="fa-regular fa-image upload-icon"></i>
+                        <h3>Drop your photo here</h3>
+                        <p class="text-muted">or select a file from your device</p>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" id="browseBtn">Browse Files</button>
+                            <button class="btn btn-outline" id="openCameraBtn"><i class="fa-solid fa-camera"></i> Camera</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Preview View (After Upload) -->
+                <div class="interact-view hidden" id="previewArea">
+                    <div class="image-showcase">
+                        <div class="image-wrapper">
+                            <img id="imagePreview" src="" alt="Preview">
+                            <canvas id="overlayCanvas" class="overlay-canvas"></canvas>
+                        </div>
+                        <div class="scanner-line hidden" id="scannerLine"></div>
+                    </div>
+                    <div id="errorNotification" class="error-notification hidden">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span id="errorText">Error message</span>
+                    </div>
+                    <div class="action-buttons" id="previewActionBtns">
+                        <button class="btn btn-outline" id="changePhotoBtn"><i class="fa-solid fa-image"></i> Change Photo</button>
+                        <button class="btn btn-primary" id="analyzeBtn">
+                            <i class="fa-solid fa-microchip"></i> Analyze
+                        </button>
+                    </div>
+                    <p class="text-muted hidden mt-4" style="text-align: center; font-weight: 500;" id="previewDynamicText">Preparing AI models...</p>
+                </div>
+
+                <!-- 3. Camera View -->
+                <div class="interact-view hidden" id="cameraArea">
+                    <div class="camera-showcase">
+                        <video id="cameraStream" autoplay playsinline></video>
+                        <canvas id="cameraCanvas" hidden></canvas>
+                        
+                        <!-- Live Overlay integrated inside camera view -->
+                        <div class="live-status hidden" id="liveOverlay">
+                            <span class="status-indicator"></span>
+                            <span id="liveText">Scanning...</span>
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="captureBtn"><i class="fa-solid fa-camera"></i> Capture</button>
+                        <button class="btn btn-outline" id="closeCameraBtn">Close</button>
+                    </div>
+                </div>
+
+                <!-- 4. Loading State -->
+                <div class="interact-view hidden" id="loadingState">
+                    <div class="spinner"></div>
+                    <h3 class="serif">Analyzing...</h3>
+                    <p class="text-muted" id="loadingDynamicText">Preparing AI models...</p>
+                </div>
+
+            </section>
+
+            <!-- RIGHT COLUMN: RESULTS BENTO GRID -->
+            <section class="bento-results-wrapper">
+                <!-- Placeholder when no result -->
+                <div class="empty-state" id="emptyState">
+                    <i class="fa-solid fa-dog empty-icon"></i>
+                    <p>Upload a photo to see the analysis</p>
+                </div>
+
+                <!-- Actual Results Container -->
+                <div class="multi-results-container hidden" id="resultsArea">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h2 class="serif">Analysis Results</h2>
+                        <button class="btn btn-outline btn-small" id="resetBtn">New Scan</button>
+                    </div>
+                    <div id="dynamicCards">
+                        <!-- Cards will be injected here by JS -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer>
+            <p>Powered by <strong>MobileNetV2</strong> & <strong>EfficientNetB3</strong> architecture</p>
+        </footer>
+    </div>
+
+    <!-- Info Modal -->
+    <div class="modal-overlay hidden" id="infoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="serif">Current AI Capabilities</h2>
+                <button class="btn-circular" id="closeInfoBtn"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="info-section">
+                    <h3><i class="fa-solid fa-masks-theater"></i> Emotion Detection (4 Types)</h3>
+                    <p class="text-muted mt-2">Happy, Sad, Angry, Relaxed</p>
+                </div>
+                <div class="info-section mt-4">
+                    <h3><i class="fa-solid fa-dog"></i> Dog Breed Detection (133 Breeds)</h3>
+                    <div class="breed-list">
+                        {% for breed in breeds %}
+                        <span class="breed-tag">{{ breed }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="info-alert mt-4">
+                    <i class="fa-solid fa-rocket"></i>
+                    <p>We will continue training this model with a more diverse range of dog breeds and emotional expressions in the future!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
