@@ -18,12 +18,12 @@
         <!-- HEADER -->
         <header class="app-header">
             <div class="header-content">
-                <i class="fa-solid fa-paw header-icon"></i>
+                <i class="fa-solid fa-paw header-icon" aria-hidden="true"></i>
                 <div class="header-text">
                     <h1>Canine Intelligence</h1>
                     <p>Breed & Emotion Recognition System</p>
                 </div>
-                <button class="btn-circular" style="margin-left: auto;" id="infoBtn" title="Supported Breeds & Info"><i class="fa-solid fa-circle-info"></i></button>
+                <button class="btn-circular" style="margin-left: auto;" id="infoBtn" type="button" aria-label="Open supported breeds and model information" aria-controls="infoModal" aria-haspopup="dialog"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>
             </div>
         </header>
 
@@ -35,14 +35,14 @@
                 
                 <!-- 1. Upload View -->
                 <div class="interact-view" id="uploadArea">
-                    <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg" hidden>
+                    <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp" hidden>
                     <div class="upload-box">
-                        <i class="fa-regular fa-image upload-icon"></i>
+                        <i class="fa-regular fa-image upload-icon" aria-hidden="true"></i>
                         <h3>Drop your photo here</h3>
                         <p class="text-muted">or select a file from your device</p>
                         <div class="action-buttons">
-                            <button class="btn btn-primary" id="browseBtn">Browse Files</button>
-                            <button class="btn btn-outline" id="openCameraBtn"><i class="fa-solid fa-camera"></i> Camera</button>
+                            <button class="btn btn-primary" id="browseBtn" type="button">Browse Files</button>
+                            <button class="btn btn-outline" id="openCameraBtn" type="button"><i class="fa-solid fa-camera" aria-hidden="true"></i> Camera</button>
                         </div>
                     </div>
                 </div>
@@ -51,19 +51,19 @@
                 <div class="interact-view hidden" id="previewArea">
                     <div class="image-showcase">
                         <div class="image-wrapper">
-                            <img id="imagePreview" src="" alt="Preview">
-                            <canvas id="overlayCanvas" class="overlay-canvas"></canvas>
+                            <img id="imagePreview" src="" alt="Selected dog photo preview">
+                            <canvas id="overlayCanvas" class="overlay-canvas" aria-label="Detected dog locations"></canvas>
                         </div>
                         <div class="scanner-line hidden" id="scannerLine"></div>
                     </div>
-                    <div id="errorNotification" class="error-notification hidden">
-                        <i class="fa-solid fa-circle-exclamation"></i>
+                    <div id="errorNotification" class="error-notification hidden" role="alert" aria-live="polite">
+                        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
                         <span id="errorText">Error message</span>
                     </div>
                     <div class="action-buttons" id="previewActionBtns">
-                        <button class="btn btn-outline" id="changePhotoBtn"><i class="fa-solid fa-image"></i> Change Photo</button>
-                        <button class="btn btn-primary" id="analyzeBtn">
-                            <i class="fa-solid fa-microchip"></i> Analyze
+                        <button class="btn btn-outline" id="changePhotoBtn" type="button"><i class="fa-solid fa-image" aria-hidden="true"></i> Change Photo</button>
+                        <button class="btn btn-primary" id="analyzeBtn" type="button">
+                            <i class="fa-solid fa-microchip" aria-hidden="true"></i> Analyze
                         </button>
                     </div>
                     <p class="text-muted hidden mt-4" style="text-align: center; font-weight: 500;" id="previewDynamicText">Preparing AI models...</p>
@@ -76,14 +76,14 @@
                         <canvas id="cameraCanvas" hidden></canvas>
                         
                         <!-- Live Overlay integrated inside camera view -->
-                        <div class="live-status hidden" id="liveOverlay">
-                            <span class="status-indicator"></span>
+                        <div class="live-status hidden" id="liveOverlay" role="status" aria-live="polite">
+                            <span class="status-indicator" aria-hidden="true"></span>
                             <span id="liveText">Scanning...</span>
                         </div>
                     </div>
                     <div class="action-buttons">
-                        <button class="btn btn-primary" id="captureBtn"><i class="fa-solid fa-camera"></i> Capture</button>
-                        <button class="btn btn-outline" id="closeCameraBtn">Close</button>
+                        <button class="btn btn-primary" id="captureBtn" type="button"><i class="fa-solid fa-camera" aria-hidden="true"></i> Capture</button>
+                        <button class="btn btn-outline" id="closeCameraBtn" type="button">Close</button>
                     </div>
                 </div>
 
@@ -100,7 +100,7 @@
             <section class="bento-results-wrapper">
                 <!-- Placeholder when no result -->
                 <div class="empty-state" id="emptyState">
-                    <i class="fa-solid fa-dog empty-icon"></i>
+                    <i class="fa-solid fa-dog empty-icon" aria-hidden="true"></i>
                     <p>Upload a photo to see the analysis</p>
                 </div>
 
@@ -108,7 +108,7 @@
                 <div class="multi-results-container hidden" id="resultsArea">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                         <h2 class="serif">Analysis Results</h2>
-                        <button class="btn btn-outline btn-small" id="resetBtn">New Scan</button>
+                        <button class="btn btn-outline btn-small" id="resetBtn" type="button">New Scan</button>
                     </div>
                     <div id="dynamicCards">
                         <!-- Cards will be injected here by JS -->
@@ -119,24 +119,24 @@
         </main>
 
         <footer>
-            <p>Powered by <strong>MobileNetV2</strong> & <strong>EfficientNetB3</strong> architecture</p>
+            <p>Local portfolio demo · Predictions are model estimates, not veterinary assessments.</p>
         </footer>
     </div>
 
     <!-- Info Modal -->
     <div class="modal-overlay hidden" id="infoModal">
-        <div class="modal-content">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
             <div class="modal-header">
-                <h2 class="serif">Current AI Capabilities</h2>
-                <button class="btn-circular" id="closeInfoBtn"><i class="fa-solid fa-times"></i></button>
+                <h2 class="serif" id="infoModalTitle">Current AI Capabilities</h2>
+                <button class="btn-circular" id="closeInfoBtn" type="button" aria-label="Close model information"><i class="fa-solid fa-times" aria-hidden="true"></i></button>
             </div>
             <div class="modal-body">
                 <div class="info-section">
-                    <h3><i class="fa-solid fa-masks-theater"></i> Emotion Detection (4 Types)</h3>
-                    <p class="text-muted mt-2">Happy, Sad, Angry, Relaxed</p>
+                    <h3><i class="fa-solid fa-masks-theater" aria-hidden="true"></i> Visual Expression Estimate (4 Types)</h3>
+                    <p class="text-muted mt-2">Happy, Sad, Angry, Relaxed. This estimates visible facial patterns and does not establish a dog's actual emotional or medical state.</p>
                 </div>
                 <div class="info-section mt-4">
-                    <h3><i class="fa-solid fa-dog"></i> Dog Breed Detection (133 Breeds)</h3>
+                    <h3><i class="fa-solid fa-dog" aria-hidden="true"></i> Dog Breed Detection (133 Breeds)</h3>
                     <div class="breed-list">
                         {% for breed in breeds %}
                         <span class="breed-tag">{{ breed }}</span>
@@ -144,8 +144,8 @@
                     </div>
                 </div>
                 <div class="info-alert mt-4">
-                    <i class="fa-solid fa-rocket"></i>
-                    <p>We will continue training this model with a more diverse range of dog breeds and emotional expressions in the future!</p>
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                    <p>Low-scoring predictions are marked as uncertain and include alternative breed candidates. Performance can vary with lighting, pose, image quality, mixed breeds, and data coverage.</p>
                 </div>
             </div>
         </div>

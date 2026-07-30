@@ -17,6 +17,7 @@ uploads/
 # Training artifacts
 summary.txt
 training_log.csv
+.ultralytics/
 
 # IDEs
 .vscode/

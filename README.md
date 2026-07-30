@@ -1,138 +1,145 @@
-# Canine Intelligence: Dog Breed & Emotion Classifier
+# Canine Intelligence
 
-A premium AI-powered web application that analyzes dog photos in real-time, detecting breed and emotional state using a dual deep learning model architecture, enhanced with YOLOv8 multi-dog detection.
+A local portfolio application that detects dogs in a photo, estimates one of
+133 breed classes, and visualizes four facial-expression categories. YOLOv8
+locates up to five dogs; MobileNetV2 and EfficientNetB3 analyze each crop.
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=flat-square&logo=python)
-![Flask](https://img.shields.io/badge/Flask-2.3%2B-black?style=flat-square&logo=flask)
-![TensorFlow](https://img.shields.io/badge/TensorFlow-2.10%2B-orange?style=flat-square&logo=tensorflow)
-![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-purple?style=flat-square)
+> The expression output is a visual pattern estimate. It is not a veterinary,
+> behavioral, or medical assessment of a dog's actual emotional state.
 
----
+## Highlights
 
-## Features
-
-- **Multi-Dog Detection:** YOLOv8 locates and crops each dog individually, even with multiple dogs in a single photo. Bounding boxes are drawn on-screen for each detected dog.
-- **Breed Recognition:** MobileNetV2-based model classifies **133 dog breeds** with high speed and efficiency.
-- **Emotion Analysis:** EfficientNetB3-based model reads facial expressions across **4 emotional states**: Happy, Sad, Angry, and Relaxed.
-- **Zero Disk I/O:** Images are processed fully in-memory (RAM) and never written to disk, maximizing speed and privacy.
-- **Model Pre-loading:** All AI models are loaded once at startup, eliminating cold-start delays for users.
-- **Live Camera Mode:** Real-time dog detection via webcam with live overlay.
-- **Premium Bento UI:** A modern Glassmorphism-inspired interface with smooth animations.
-
----
+- Photo upload and webcam capture
+- Multi-dog detection with a bounding box for every result
+- Top-three breed candidates and low-certainty indicators
+- Four expression scores shown in the original model class order
+- Sequential webcam polling, so expensive inference requests never overlap
+- In-memory image processing with format, byte-size, and pixel-count validation
+- Local model readiness endpoint at `GET /health`
+- Accessible modal controls, status messages, and keyboard dismissal
 
 ## Architecture
 
 ```text
-Photo Upload
-     |
-     v
-+-------------+
-|   YOLOv8    |  <-- Gatekeeper & Object Detector
-|  (COCO:16)  |      Crops each dog individually
-+------+------+
-       | (one crop per dog)
-       +----------------------+
-       v                      v
-+------------+         +----------------+
-| MobileNetV2|         | EfficientNetB3 |
-|  (Breed)   |         |   (Emotion)    |
-| 133 classes|         |  4 classes     |
-+------------+         +----------------+
-       |                      |
-       +----------+-----------+
-                  v
-           JSON Response
-         (per-dog results)
+JPG / PNG / WEBP
+        |
+        v
+YOLOv8n dog detector (COCO class 16, max 5 dogs)
+        |
+        +-------------------------+
+        |                         |
+        v                         v
+MobileNetV2                  EfficientNetB3
+133 breed classes           4 expression classes
+        |                         |
+        +------------+------------+
+                     v
+          Per-dog JSON + uncertainty
 ```
 
----
+## Local setup
 
-## Getting Started
+Use Python 3.11 for the pinned portfolio environment.
 
-### Prerequisites
-- Python 3.10 or 3.11 (recommended)
-- `pip` package manager
-
-### Installation
-
-**1. Clone the repository:**
-```bash
+```powershell
 git clone https://github.com/LaboNapitupulu/Dog_Classifier.git
 cd Dog_Classifier
-```
-
-**2. Create and activate a virtual environment (recommended):**
-```bash
 python -m venv .venv
-
-# Windows
-.venv\Scripts\activate
-
-# macOS / Linux
-source .venv/bin/activate
-```
-
-**3. Install dependencies:**
-```bash
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-**4. Add your trained models:**
+The runtime requirements are intentionally kept separate from notebook-only
+packages. Install the optional training environment only when retraining or
+evaluating models:
 
-Place your trained model files inside the `models/` directory:
-```text
-models/
-├── best_dog_breed_model.h5    <-- MobileNetV2 breed model
-└── best_dog_emotion_model.h5  <-- EfficientNetB3 emotion model
+```powershell
+pip install -r requirements-training.txt
 ```
 
-**Note:** The `yolov8n.pt` YOLO weights file will be automatically downloaded by the `ultralytics` library on the first run. No manual action is needed.
+Add the following local artifacts:
 
-**5. Run the application:**
-```bash
+```text
+models/
+├── best_dog_breed_model.h5
+└── best_dog_emotion_model.h5
+
+yolov8n.pt
+```
+
+These files are intentionally ignored by Git. See
+[`models/README.md`](models/README.md) for details.
+
+Run the checks and application:
+
+```powershell
+python scripts/validate_label_order.py
+python -m unittest discover -s tests -v
 python app.py
 ```
 
-The server will start loading all AI models into memory (this takes a few seconds). Once ready, open your browser and visit:
+Open <http://127.0.0.1:5000>. Model readiness is available at
+<http://127.0.0.1:5000/health>.
 
-**http://127.0.0.1:5000**
+Debug mode is disabled by default. For local debugging only:
 
----
+```powershell
+$env:DOG_CLASSIFIER_DEBUG='true'
+python app.py
+```
 
-## Project Structure
+## API contract
+
+`POST /predict` expects multipart field `file`. A successful response stores
+predictions inside `results`, including:
+
+- detector, breed, and expression scores;
+- `breed_uncertain` and `emotion_uncertain`;
+- the three highest-scoring breed candidates;
+- the bounding box for each detected dog.
+
+Images are limited to 16 MB and 25 million decoded pixels. Supported formats
+are JPG, PNG, and WEBP.
+
+## Model evaluation status
+
+The repository does not currently claim production-grade accuracy. The
+available breed training log is a validation log rather than an independent
+benchmark, and the emotion notebook evaluates the same validation split used
+during model selection. Before publishing accuracy or macro-F1 figures:
+
+1. Retrain with reproducible train/validation/test manifests.
+2. Keep the test set isolated from model and threshold selection.
+3. Report per-class precision, recall, F1, confusion matrices, and data counts.
+4. Check for duplicate images and group images of the same dog/source in only
+   one split.
+5. Evaluate mixed breeds, difficult lighting, pose changes, and out-of-domain
+   photos; calibrate uncertainty thresholds from validation data only.
+
+The local emotion dataset is imbalanced, so macro-F1 and per-class recall are
+more informative than accuracy alone. Existing `.h5` models remain usable for
+the portfolio demo, but they should be retrained before presenting independent
+test metrics.
+
+## Project structure
 
 ```text
 Dog_Classifier/
-├── app.py                  # Flask entry point & API routes
-├── requirements.txt        # Python dependencies
+├── app.py
 ├── src/
-│   ├── inference.py        # Core AI inference pipeline
-│   └── breeds.py           # 133 breed name definitions
-├── models/                 # Trained .h5 model files (not in repo)
-├── notebooks/
-│   ├── 01_dog_breed_training.ipynb    # Breed model training
-│   └── 02_dog_emotion_training.ipynb  # Emotion model training
+│   ├── inference.py
+│   └── breeds.py
 ├── static/
-│   ├── css/style.css       # Premium Bento UI styles
-│   └── js/script.js        # Frontend logic & canvas rendering
 ├── templates/
-│   └── index.html          # Main application page
-└── data/                   # Raw datasets (not in repo)
+├── tests/
+├── scripts/
+│   └── validate_label_order.py
+├── notebooks/
+├── models/                 # local .h5 files, ignored by Git
+└── data/                   # local datasets, ignored by Git
 ```
-
----
-
-## Model Details
-
-| Model | Architecture | Task | Input Size | Classes |
-|-------|-------------|------|------------|---------|
-| Breed Classifier | MobileNetV2 (Transfer Learning) | Dog Breed | 224x224 | 133 |
-| Emotion Classifier | EfficientNetB3 (Transfer Learning) | Dog Emotion | 300x300 | 4 |
-| Object Detector | YOLOv8 Nano | Dog Detection | Auto | COCO (dog=16) |
-
----
 
 ## License
 
-This project is open-source and available under the [MIT License](LICENSE).
+[MIT](LICENSE)

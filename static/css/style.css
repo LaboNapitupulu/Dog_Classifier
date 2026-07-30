@@ -97,9 +97,14 @@ body {
 }
 
 .header-content {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: 1rem;
+}
+
+.header-text {
+    min-width: 0;
 }
 
 .header-icon {
@@ -119,6 +124,7 @@ body {
     color: var(--text-secondary);
     font-size: 1.1rem;
     font-weight: 300;
+    overflow-wrap: anywhere;
 }
 
 /* Bento Layout */
@@ -130,9 +136,39 @@ body {
 }
 
 @media (max-width: 768px) {
+    .page-container {
+        padding: 1rem;
+        gap: 1.25rem;
+    }
+
+    .header-content {
+        gap: 0.75rem;
+    }
+
+    .header-icon {
+        font-size: 2rem;
+    }
+
+    .header-text h1 {
+        font-size: clamp(1.55rem, 8vw, 2rem);
+        line-height: 1.08;
+    }
+
+    .header-text p {
+        font-size: 0.95rem;
+        line-height: 1.35;
+        margin-top: 0.3rem;
+    }
+
+    header .btn-circular {
+        flex: 0 0 36px;
+        margin-left: 0 !important;
+    }
+
     .bento-layout {
         grid-template-columns: 1fr;
     }
+
 }
 
 /* ==============================================================
@@ -533,6 +569,18 @@ body {
     box-shadow: 0 0 10px rgba(255,255,255,0.1);
 }
 
+.confidence-pill.is-uncertain {
+    background: rgba(255, 213, 128, 0.24);
+    border: 1px solid rgba(255, 224, 153, 0.65);
+}
+
+.model-note {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.8rem;
+    line-height: 1.45;
+    margin-top: 0.75rem;
+}
+
 .emotion-item {
     grid-column: span 1;
 }
@@ -718,4 +766,37 @@ footer {
 @keyframes slideUp {
     from { opacity: 0; transform: translateY(20px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+    .interact-card {
+        min-height: 420px;
+        padding: 1rem;
+    }
+
+    .upload-box {
+        padding: 1.25rem;
+    }
+
+    .bento-results-wrapper {
+        min-height: 220px;
+    }
+}
+
+@media (max-width: 520px) {
+    .bento-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .breed-item,
+    .emotion-item,
+    .breakdown-item {
+        grid-column: span 1;
+    }
+
+    .multi-results-container {
+        max-height: none;
+        overflow: visible;
+        padding-right: 0;
+    }
 }
