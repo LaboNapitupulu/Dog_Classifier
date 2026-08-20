@@ -6,7 +6,7 @@ scipy==1.17.1
 opencv-python-headless==4.10.0.84
 Flask==3.0.3
 Werkzeug==3.0.4
-Pillow==10.4.0
+Pillow==12.3.0
 waitress==3.0.2
 torch==2.5.1
 torchvision==0.20.1
