@@ -1,0 +1,17 @@
+.git
+.github
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.vscode
+.idea
+.ultralytics
+data
+uploads
+notebooks
+models/*.h5
+*.pt
+training_log.csv
+summary.txt

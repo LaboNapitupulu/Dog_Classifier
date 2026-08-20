@@ -6,6 +6,11 @@ __pycache__/
 venv/
 env/
 
+# Local environment configuration
+.env
+.env.*
+!.env.example
+
 # Trained Models & Data (too large for GitHub)
 models/*.h5
 data/
@@ -18,6 +23,7 @@ uploads/
 summary.txt
 training_log.csv
 .ultralytics/
+evaluation/
 
 # IDEs
 .vscode/

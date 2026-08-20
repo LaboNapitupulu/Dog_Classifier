@@ -3,155 +3,149 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dog Breed & Emotion Classifier</title>
-    <!-- Google Fonts: Lora (Serif) & Outfit (Sans) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- CSS -->
+    <meta name="theme-color" content="#2c4c3b">
+    <meta name="description" content="Local multi-dog breed and visual expression classifier.">
+    <title>Canine Intelligence</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+    <a class="skip-link" href="#mainContent">Skip to application</a>
     <div class="page-container">
-        <!-- HEADER -->
         <header class="app-header">
-            <div class="header-content">
-                <i class="fa-solid fa-paw header-icon" aria-hidden="true"></i>
-                <div class="header-text">
-                    <h1>Canine Intelligence</h1>
-                    <p>Breed & Emotion Recognition System</p>
-                </div>
-                <button class="btn-circular" style="margin-left: auto;" id="infoBtn" type="button" aria-label="Open supported breeds and model information" aria-controls="infoModal" aria-haspopup="dialog"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>
+            <div class="brand-mark" aria-hidden="true">🐾</div>
+            <div class="header-text">
+                <h1>Canine Intelligence</h1>
+                <p data-i18n="subtitle">Breed & visual expression recognition</p>
+            </div>
+            <div class="header-actions">
+                <button class="icon-button language-button" id="languageBtn" type="button" aria-label="Switch language to Indonesian">ID</button>
+                <button class="icon-button" id="infoBtn" type="button" aria-label="Open supported breeds and model information" aria-controls="infoModal" aria-haspopup="dialog">i</button>
             </div>
         </header>
 
-        <!-- MAIN BENTO LAYOUT -->
-        <main class="bento-layout">
-            
-            <!-- LEFT COLUMN: INTERACTIVE AREA -->
-            <section class="bento-card interact-card">
-                
-                <!-- 1. Upload View -->
+        <main class="bento-layout" id="mainContent">
+            <section class="bento-card interact-card" aria-labelledby="inputHeading">
+                <h2 class="sr-only" id="inputHeading">Image input</h2>
+
                 <div class="interact-view" id="uploadArea">
-                    <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp" hidden>
-                    <div class="upload-box">
-                        <i class="fa-regular fa-image upload-icon" aria-hidden="true"></i>
-                        <h3>Drop your photo here</h3>
-                        <p class="text-muted">or select a file from your device</p>
+                    <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden>
+                    <div class="upload-box" id="dropZone" role="button" tabindex="0" aria-controls="fileInput" aria-describedby="uploadHelp">
+                        <span class="feature-icon" aria-hidden="true">▧</span>
+                        <h3 data-i18n="dropTitle">Drop your dog photo here</h3>
+                        <p class="text-muted" data-i18n="dropSubtitle">or select a file from your device</p>
+                        <p class="file-help" id="uploadHelp" data-i18n="fileHelp">JPG, PNG, or WEBP · maximum 16 MB</p>
                         <div class="action-buttons">
-                            <button class="btn btn-primary" id="browseBtn" type="button">Browse Files</button>
-                            <button class="btn btn-outline" id="openCameraBtn" type="button"><i class="fa-solid fa-camera" aria-hidden="true"></i> Camera</button>
+                            <button class="btn btn-primary" id="browseBtn" type="button" data-i18n="browse">Browse files</button>
+                            <button class="btn btn-outline" id="openCameraBtn" type="button"><span aria-hidden="true">◉</span> <span data-i18n="camera">Camera</span></button>
                         </div>
                     </div>
                 </div>
 
-                <!-- 2. Preview View (After Upload) -->
-                <div class="interact-view hidden" id="previewArea">
+                <div class="interact-view hidden" id="previewArea" aria-busy="false">
                     <div class="image-showcase">
                         <div class="image-wrapper">
                             <img id="imagePreview" src="" alt="Selected dog photo preview">
                             <canvas id="overlayCanvas" class="overlay-canvas" aria-label="Detected dog locations"></canvas>
                         </div>
-                        <div class="scanner-line hidden" id="scannerLine"></div>
+                        <div class="scanner-line hidden" id="scannerLine" aria-hidden="true"></div>
                     </div>
-                    <div id="errorNotification" class="error-notification hidden" role="alert" aria-live="polite">
-                        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
-                        <span id="errorText">Error message</span>
+                    <div id="errorNotification" class="error-notification hidden" role="alert" aria-live="assertive">
+                        <span aria-hidden="true">!</span>
+                        <div>
+                            <span id="errorText">Error message</span>
+                            <ul class="error-suggestions hidden" id="errorSuggestions"></ul>
+                        </div>
                     </div>
                     <div class="action-buttons" id="previewActionBtns">
-                        <button class="btn btn-outline" id="changePhotoBtn" type="button"><i class="fa-solid fa-image" aria-hidden="true"></i> Change Photo</button>
-                        <button class="btn btn-primary" id="analyzeBtn" type="button">
-                            <i class="fa-solid fa-microchip" aria-hidden="true"></i> Analyze
-                        </button>
+                        <button class="btn btn-outline" id="changePhotoBtn" type="button"><span aria-hidden="true">▧</span> <span data-i18n="changePhoto">Change photo</span></button>
+                        <button class="btn btn-primary" id="analyzeBtn" type="button"><span aria-hidden="true">✦</span> <span data-i18n="analyze">Analyze</span></button>
                     </div>
-                    <p class="text-muted hidden mt-4" style="text-align: center; font-weight: 500;" id="previewDynamicText">Preparing AI models...</p>
+                    <div class="analysis-progress hidden" id="analysisProgress" role="status" aria-live="polite">
+                        <span class="spinner-small" aria-hidden="true"></span>
+                        <span id="previewDynamicText">Preparing AI models…</span>
+                    </div>
                 </div>
 
-                <!-- 3. Camera View -->
                 <div class="interact-view hidden" id="cameraArea">
                     <div class="camera-showcase">
-                        <video id="cameraStream" autoplay playsinline></video>
+                        <video id="cameraStream" autoplay playsinline muted></video>
                         <canvas id="cameraCanvas" hidden></canvas>
-                        
-                        <!-- Live Overlay integrated inside camera view -->
                         <div class="live-status hidden" id="liveOverlay" role="status" aria-live="polite">
                             <span class="status-indicator" aria-hidden="true"></span>
-                            <span id="liveText">Scanning...</span>
+                            <span id="liveText">Scanning…</span>
                         </div>
                     </div>
                     <div class="action-buttons">
-                        <button class="btn btn-primary" id="captureBtn" type="button"><i class="fa-solid fa-camera" aria-hidden="true"></i> Capture</button>
-                        <button class="btn btn-outline" id="closeCameraBtn" type="button">Close</button>
+                        <button class="btn btn-primary" id="captureBtn" type="button"><span aria-hidden="true">◉</span> <span data-i18n="capture">Capture</span></button>
+                        <button class="btn btn-outline" id="closeCameraBtn" type="button" data-i18n="close">Close</button>
                     </div>
                 </div>
-
-                <!-- 4. Loading State -->
-                <div class="interact-view hidden" id="loadingState">
-                    <div class="spinner"></div>
-                    <h3 class="serif">Analyzing...</h3>
-                    <p class="text-muted" id="loadingDynamicText">Preparing AI models...</p>
-                </div>
-
             </section>
 
-            <!-- RIGHT COLUMN: RESULTS BENTO GRID -->
-            <section class="bento-results-wrapper">
-                <!-- Placeholder when no result -->
+            <section class="bento-results-wrapper" aria-labelledby="resultsHeading">
                 <div class="empty-state" id="emptyState">
-                    <i class="fa-solid fa-dog empty-icon" aria-hidden="true"></i>
-                    <p>Upload a photo to see the analysis</p>
+                    <span class="empty-icon" aria-hidden="true">🐕</span>
+                    <h2 class="empty-title" data-i18n="emptyTitle">Ready when your photo is</h2>
+                    <p data-i18n="emptyText">Upload a photo to see breed candidates and visual expression scores.</p>
                 </div>
 
-                <!-- Actual Results Container -->
-                <div class="multi-results-container hidden" id="resultsArea">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <h2 class="serif">Analysis Results</h2>
-                        <button class="btn btn-outline btn-small" id="resetBtn" type="button">New Scan</button>
+                <div class="multi-results-container hidden" id="resultsArea" aria-live="polite">
+                    <div class="results-header">
+                        <div>
+                            <p class="eyebrow" data-i18n="analysisEyebrow">AI analysis</p>
+                            <h2 class="serif" id="resultsHeading" data-i18n="analysisResults">Analysis results</h2>
+                        </div>
+                        <button class="btn btn-outline btn-small" id="resetBtn" type="button" data-i18n="newScan">New scan</button>
                     </div>
-                    <div id="dynamicCards">
-                        <!-- Cards will be injected here by JS -->
-                    </div>
+                    <div class="result-notice hidden" id="resultNotice" role="status"></div>
+                    <div id="dynamicCards"></div>
                 </div>
             </section>
-
         </main>
 
         <footer>
-            <p>Local portfolio demo · Predictions are model estimates, not veterinary assessments.</p>
+            <p data-i18n="footer">Runs locally · Model estimates are not veterinary or behavioral assessments.</p>
         </footer>
     </div>
 
-    <!-- Info Modal -->
-    <div class="modal-overlay hidden" id="infoModal">
-        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-overlay hidden" id="infoModal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle" tabindex="-1">
             <div class="modal-header">
-                <h2 class="serif" id="infoModalTitle">Current AI Capabilities</h2>
-                <button class="btn-circular" id="closeInfoBtn" type="button" aria-label="Close model information"><i class="fa-solid fa-times" aria-hidden="true"></i></button>
+                <div>
+                    <p class="eyebrow" data-i18n="modelTransparency">Model transparency</p>
+                    <h2 class="serif" id="infoModalTitle" data-i18n="capabilities">Current capabilities</h2>
+                </div>
+                <button class="icon-button" id="closeInfoBtn" type="button" aria-label="Close model information">×</button>
             </div>
             <div class="modal-body">
                 <div class="info-section">
-                    <h3><i class="fa-solid fa-masks-theater" aria-hidden="true"></i> Visual Expression Estimate (4 Types)</h3>
-                    <p class="text-muted mt-2">Happy, Sad, Angry, Relaxed. This estimates visible facial patterns and does not establish a dog's actual emotional or medical state.</p>
+                    <h3 data-i18n="expressionTitle">Visual expression estimate · 4 classes</h3>
+                    <p class="text-muted" data-i18n="expressionInfo">Happy, sad, angry, and relaxed describe visible patterns only—not a dog's actual emotion, health, or behavior.</p>
                 </div>
-                <div class="info-section mt-4">
-                    <h3><i class="fa-solid fa-dog" aria-hidden="true"></i> Dog Breed Detection (133 Breeds)</h3>
-                    <div class="breed-list">
+                <div class="info-alert">
+                    <span aria-hidden="true">i</span>
+                    <p data-i18n="uncertaintyInfo">Low-scoring or fallback predictions are marked as uncertain. Lighting, pose, mixed breeds, and dataset coverage can change the result.</p>
+                </div>
+                <div class="info-section">
+                    <div class="breed-list-heading">
+                        <h3 data-i18n="breedTitle">Supported breed labels · 133</h3>
+                        <label class="search-field">
+                            <span class="sr-only" data-i18n="searchBreeds">Search breeds</span>
+                            <input id="breedSearch" type="search" placeholder="Search breeds" autocomplete="off">
+                        </label>
+                    </div>
+                    <p class="no-breeds hidden" id="noBreeds" data-i18n="noBreeds">No matching breed.</p>
+                    <div class="breed-list" id="breedList">
                         {% for breed in breeds %}
-                        <span class="breed-tag">{{ breed }}</span>
+                        <span class="breed-tag" data-breed="{{ breed|lower }}">{{ breed }}</span>
                         {% endfor %}
                     </div>
-                </div>
-                <div class="info-alert mt-4">
-                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-                    <p>Low-scoring predictions are marked as uncertain and include alternative breed candidates. Performance can vary with lighting, pose, image quality, mixed breeds, and data coverage.</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- JS -->
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

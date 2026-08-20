@@ -1,21 +1,29 @@
 # Local model artifacts
 
-This portfolio project intentionally keeps large model files out of Git.
-Before running the application, place these files in this directory:
+Large model files are intentionally ignored by Git. Place the following artifacts locally:
 
-- `best_dog_breed_model.h5` — MobileNetV2, 133 outputs
-- `best_dog_emotion_model.h5` — EfficientNetB3, 4 outputs
+- `best_dog_breed_model.h5` — MobileNetV2, 133 outputs.
+- `best_dog_emotion_model.h5` — EfficientNetB3 multi-scale head, 4 outputs.
+- `../yolov8n.pt` — YOLOv8n COCO detector.
 
-Also place `yolov8n.pt` in the project root. The application validates that all
-three files exist and that each classifier output count matches the tracked
-label order. `GET /health` returns HTTP 200 only when the required local files
-are present.
+`model_metadata.json` tracks the expected architecture, input size, preprocessing, class-label hash, thresholds, and SHA-256 for the current portfolio artifacts.
 
-After retraining, run:
+Validate labels only:
 
 ```powershell
-python scripts/validate_label_order.py
-python -m unittest discover -s tests -v
+python scripts/validate_model_metadata.py
 ```
 
-Do not commit model artifacts or datasets to Git.
+Validate labels and ignored local files:
+
+```powershell
+python scripts/validate_model_metadata.py --verify-artifacts
+```
+
+After retraining or converting a model:
+
+1. Keep the independent test set untouched until final evaluation.
+2. Export validation/test probabilities and run `scripts/calibrate_confidence.py`.
+3. Update the artifact, architecture, preprocessing, label hash, artifact SHA-256, calibrated thresholds, and `calibration_status` in `model_metadata.json`.
+4. Run metadata validation, unit tests, detector recall evaluation, and end-to-end smoke tests.
+5. Do not commit model weights or datasets to Git.
